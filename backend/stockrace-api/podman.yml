@@ -18,7 +18,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Redis-cachen
+  # Redis-cache
   redis:
     image: redis:7-alpine # Använd en stabil och lättvikts-image
     ports:
@@ -26,7 +26,7 @@ services:
     networks:
       - app-network # Lägg till tjänsten till samma nätverk
 
-  # Din Quarkus-backend-applikation
+  # Quarkus-backend-application
   backend:
     image: stockrace-api:1.0.0-SNAPSHOT # ERsätt med ditt faktiska artifactId från pom.xml
     # Om du vill bygga bilden direkt med compose (t.ex. om den inte finns lokalt):
