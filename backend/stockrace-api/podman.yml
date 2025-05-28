@@ -1,13 +1,13 @@
 services:
-  # PostgreSQL-databasen
+  # PostgreSQL-database
   db:
-    image: postgres:16-alpine # Använd en stabil och lättvikts-image
+    image: postgres:16-alpine # Check for latest stable
     environment:
       POSTGRES_DB: stockrace_db
       POSTGRES_USER: stockrace_user
       POSTGRES_PASSWORD: stockrace_password
     ports:
-      - "5440:5432" # Mappar containerporten 5432 till din lokala port 5432
+      - "5440:5432" # Mapping postgres containerport 5432 to local port 5440
     volumes:
       - pgdata:/var/lib/postgresql/data # Persistent lagring för databasdata
     networks:
@@ -22,9 +22,9 @@ services:
   redis:
     image: redis:7-alpine # Använd en stabil och lättvikts-image
     ports:
-      - "6385:6379" # Mappar containerporten 6379 till din lokala port 6379
+      - "6385:6379" # Mapping redis containerport 6379 to local port 6385
     networks:
-      - app-network # Lägg till tjänsten till samma nätverk
+      - app-network # Add the redis server to the same network
 
   # Quarkus-backend-application
   backend:
@@ -34,9 +34,7 @@ services:
     #   context: . # Sökväg till din projektrot (där Dockerfile finns)
     #   dockerfile: src/main/docker/Dockerfile.jvm # Standard Dockerfile för JVM-läge
     ports:
-      - "8813:8812" # Mappar containerporten 8080 till din lokala port 8080 (Quarkus standard)
-      # Om du har ändrat Quarkus HTTP-port i application.properties (t.ex. 8812):
-      # - "8812:8812"
+      - "8813:8812" # Mapping backend containerport 8812 to local port 8813
     environment:
       # Överskridande av Quarkus-konfiguration för denna Compose-miljö
       # Observera att hostnames är tjänsternas namn i compose-filen
