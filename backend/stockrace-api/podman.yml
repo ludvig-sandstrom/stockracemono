@@ -49,7 +49,7 @@ services:
       redis:
         condition: service_started # Makes sure that Redis is started before backend
     networks:
-      - app-network # Lägg till tjänsten till det gemensamma nätverket
+      - app-network # Add the backend service to the common network
 
 # Volymer för persistent lagring
 volumes:
