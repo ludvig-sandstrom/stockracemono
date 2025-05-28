@@ -24,7 +24,7 @@ services:
     ports:
       - "6385:6379" # Mapping redis containerport 6379 to local port 6385
     networks:
-      - app-network # Add the redis server to the same network
+      - app-network # Add the redis server to the common network
 
   # Quarkus-backend-application
   backend:
@@ -36,7 +36,6 @@ services:
     ports:
       - "8813:8812" # Mapping backend containerport 8812 to local port 8813
     environment:
-      # Överskridande av Quarkus-konfiguration för denna Compose-miljö
       # Observera att hostnames är tjänsternas namn i compose-filen
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/stockrace_db
       QUARKUS_DATASOURCE_USERNAME: stockrace_user
@@ -46,9 +45,9 @@ services:
       # QUARKUS_PROFILE: dev
     depends_on:
       db:
-        condition: service_healthy # Säkerställer att databasen startar före backend
+        condition: service_healthy # Makes sure that database is started before backend
       redis:
-        condition: service_started # Säkerställer att Redis startar före backend
+        condition: service_started # Makes sure that Redis is started before backend
     networks:
       - app-network # Lägg till tjänsten till det gemensamma nätverket
 
