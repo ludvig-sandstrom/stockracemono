@@ -1,0 +1,64 @@
+services:
+  # PostgreSQL-databasen
+  db:
+    image: postgres:16-alpine # Använd en stabil och lättvikts-image
+    environment:
+      POSTGRES_DB: stockrace_db
+      POSTGRES_USER: stockrace_user
+      POSTGRES_PASSWORD: stockrace_password
+    ports:
+      - "5440:5432" # Mappar containerporten 5432 till din lokala port 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data # Persistent lagring för databasdata
+    networks:
+      - app-network # Lägg till tjänsten till ett gemensamt nätverk
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U stockrace_user -d stockrace_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis-cachen
+  redis:
+    image: redis:7-alpine # Använd en stabil och lättvikts-image
+    ports:
+      - "6385:6379" # Mappar containerporten 6379 till din lokala port 6379
+    networks:
+      - app-network # Lägg till tjänsten till samma nätverk
+
+  # Din Quarkus-backend-applikation
+  backend:
+    image: stockrace-api:1.0.0-SNAPSHOT # ERsätt med ditt faktiska artifactId från pom.xml
+    # Om du vill bygga bilden direkt med compose (t.ex. om den inte finns lokalt):
+    # build:
+    #   context: . # Sökväg till din projektrot (där Dockerfile finns)
+    #   dockerfile: src/main/docker/Dockerfile.jvm # Standard Dockerfile för JVM-läge
+    ports:
+      - "8813:8812" # Mappar containerporten 8080 till din lokala port 8080 (Quarkus standard)
+      # Om du har ändrat Quarkus HTTP-port i application.properties (t.ex. 8812):
+      # - "8812:8812"
+    environment:
+      # Överskridande av Quarkus-konfiguration för denna Compose-miljö
+      # Observera att hostnames är tjänsternas namn i compose-filen
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/stockrace_db
+      QUARKUS_DATASOURCE_USERNAME: stockrace_user
+      QUARKUS_DATASOURCE_PASSWORD: stockrace_password
+      QUARKUS_REDIS_HOSTS: redis:6379
+      # Ange Quarkus-profil för att simulera staging/prod om du vill (valfritt)
+      # QUARKUS_PROFILE: dev
+    depends_on:
+      db:
+        condition: service_healthy # Säkerställer att databasen startar före backend
+      redis:
+        condition: service_started # Säkerställer att Redis startar före backend
+    networks:
+      - app-network # Lägg till tjänsten till det gemensamma nätverket
+
+# Volymer för persistent lagring
+volumes:
+  pgdata: # Definierar volymen för PostgreSQL-data
+
+# Nätverk för intern kommunikation mellan containrarna
+networks:
+  app-network:
+    driver: bridge # Standard bridge-nätverk
