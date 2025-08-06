@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
     email varchar(255) UNIQUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP, -- Valfritt men bra att ha
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP, -- Valfritt men bra att ha
-    deleted_at TIMESTAMP WITH TIME ZONE -- Kolumn för soft delete
+    deleted_at TIMESTAMP WITH TIME ZONE, -- Kolumn för soft delete
+    PRIMARY KEY(id)
 );
 
 INSERT INTO USERS (firstname, lastname, email)

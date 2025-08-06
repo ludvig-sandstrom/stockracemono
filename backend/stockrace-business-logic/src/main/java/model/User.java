@@ -13,7 +13,7 @@ public class User {
 
     public User(){}
 
-    public User(long ID, String firstName, String lastName, String email, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime deletedAt) {
+    public User(long id, String firstName, String lastName, String email, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime deletedAt) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;

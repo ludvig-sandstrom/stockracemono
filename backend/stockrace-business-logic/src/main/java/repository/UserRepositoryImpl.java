@@ -47,8 +47,8 @@ public class UserRepositoryImpl implements UserRepository{
                 throw new RuntimeException("User creation failed: no data returned from the database function");
             }
             return createdUser;
-        } catch (DuplicateKeyException dEx) {
-            throw new EmailAlreadyExistsException("Email address '" + user.getEmail() + "' already exists", dEx);
+        } catch (DuplicateKeyException duEx) {
+            throw new EmailAlreadyExistsException("Email address '" + user.getEmail() + "' already exists", duEx);
         } catch (DataAccessException daEx) {
             throw new RuntimeException("Unexpected error during user creation", daEx);
         }
